@@ -1261,19 +1261,7 @@ const anyObject = {
     const o = {}
     while (len-- > 0) {
       const key = utf8.decode(state)
-      const value = any.decode(state)
-      // Assigning to __proto__ would replace the prototype of the object rather
-      // than add a key, so it is defined as an own property like JSON.parse does.
-      if (key === '__proto__') {
-        Object.defineProperty(o, key, {
-          value,
-          writable: true,
-          enumerable: true,
-          configurable: true
-        })
-      } else {
-        o[key] = value
-      }
+      setOwn(o, key, any.decode(state))
     }
     return o
   }
@@ -1496,10 +1484,10 @@ const record = (exports.record = function (keyEncoding, valueEncoding) {
       }
     },
     decode(state) {
-      const out = Object.create(null)
+      const out = {}
       const keys = uint.decode(state)
       for (let i = 0; i < keys; i++) {
-        out[keyEncoding.decode(state)] = valueEncoding.decode(state)
+        setOwn(out, keyEncoding.decode(state), valueEncoding.decode(state))
       }
       return out
     }
@@ -1525,10 +1513,10 @@ const orderedRecord = (exports.orderedRecord = function (keyEncoding, valueEncod
       }
     },
     decode(state) {
-      const out = Object.create(null)
+      const out = {}
       const keys = uint.decode(state)
       for (let i = 0; i < keys; i++) {
-        out[keyEncoding.decode(state)] = valueEncoding.decode(state)
+        setOwn(out, keyEncoding.decode(state), valueEncoding.decode(state))
       }
       return out
     }
@@ -1546,6 +1534,16 @@ function sortedKeys(v) {
   const bytes = new Map(keys.map((k) => [k, b4a.from(k, 'utf8')]))
 
   return keys.sort((a, b) => b4a.compare(bytes.get(a), bytes.get(b)))
+}
+
+// Assigning to __proto__ would replace the prototype of the object rather than
+// add a key, so it is defined as an own property like JSON.parse does.
+function setOwn(o, key, value) {
+  if (key === '__proto__') {
+    Object.defineProperty(o, key, { value, writable: true, enumerable: true, configurable: true })
+  } else {
+    o[key] = value
+  }
 }
 
 function getType(o) {

@@ -1755,13 +1755,10 @@ test('dual ip + port', function (t) {
 test('record', function (t) {
   const encoding = enc.record(enc.string, enc.string)
 
-  t.alike(
-    enc.decode(encoding, enc.encode(encoding, { a: 'hello', b: 'world' })),
-    Object.assign(Object.create(null), {
-      a: 'hello',
-      b: 'world'
-    })
-  )
+  t.alike(enc.decode(encoding, enc.encode(encoding, { a: 'hello', b: 'world' })), {
+    a: 'hello',
+    b: 'world'
+  })
 })
 
 test('record - nested', function (t) {
@@ -1775,21 +1772,34 @@ test('record - nested', function (t) {
         c: { d: 'nested', e: 'test' }
       })
     ),
-    Object.assign(Object.create(null), {
-      a: Object.assign(Object.create(null), { b: 'record' }),
-      c: Object.assign(Object.create(null), { d: 'nested', e: 'test' })
-    })
+    {
+      a: { b: 'record' },
+      c: { d: 'nested', e: 'test' }
+    }
   )
 })
 
 test('stringRecord', function (t) {
-  t.alike(
-    enc.decode(enc.stringRecord, enc.encode(enc.stringRecord, { a: 'hello', b: 'world' })),
-    Object.assign(Object.create(null), {
-      a: 'hello',
-      b: 'world'
-    })
-  )
+  t.alike(enc.decode(enc.stringRecord, enc.encode(enc.stringRecord, { a: 'hello', b: 'world' })), {
+    a: 'hello',
+    b: 'world'
+  })
+})
+
+test('record - decodes a __proto__ key as an own property', function (t) {
+  for (const encoding of [
+    enc.record(enc.string, enc.string),
+    enc.orderedRecord(enc.string, enc.string)
+  ]) {
+    const decoded = enc.decode(
+      encoding,
+      enc.encode(encoding, JSON.parse('{"__proto__":"polluted","a":"b"}'))
+    )
+
+    t.is(Object.getPrototypeOf(decoded), Object.prototype)
+    t.alike(Object.keys(decoded).sort(), ['__proto__', 'a'])
+    t.is(Object.getOwnPropertyDescriptor(decoded, '__proto__').value, 'polluted')
+  }
 })
 
 test('orderedRecord', function (t) {
@@ -1801,13 +1811,10 @@ test('orderedRecord', function (t) {
     'the order the keys were set in does not reach the bytes'
   )
 
-  t.alike(
-    enc.decode(encoding, enc.encode(encoding, { b: 'world', a: 'hello' })),
-    Object.assign(Object.create(null), {
-      a: 'hello',
-      b: 'world'
-    })
-  )
+  t.alike(enc.decode(encoding, enc.encode(encoding, { b: 'world', a: 'hello' })), {
+    a: 'hello',
+    b: 'world'
+  })
 })
 
 test('orderedRecord - keys sort by the bytes they encode to', function (t) {
