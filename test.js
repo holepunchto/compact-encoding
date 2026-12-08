@@ -1563,6 +1563,16 @@ test('any', function (t) {
   t.alike(enc.decode(enc.any, enc.encode(enc.any, arr)), [null, null, null])
 })
 
+test('any decodes a __proto__ key as an own property', function (t) {
+  const o = JSON.parse('{"__proto__":{"isAdmin":true}}')
+  const decoded = enc.decode(enc.any, enc.encode(enc.any, o))
+
+  t.is(Object.getPrototypeOf(decoded), Object.prototype)
+  t.is(decoded.isAdmin, undefined)
+  t.alike(Object.keys(decoded), ['__proto__'])
+  t.alike(Object.getOwnPropertyDescriptor(decoded, '__proto__').value, { isAdmin: true })
+})
+
 test('framed', function (t) {
   const e = enc.frame(enc.uint)
   t.alike(enc.encode(e, 42), b4a.from([0x01, 0x2a]))

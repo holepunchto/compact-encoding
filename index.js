@@ -1261,7 +1261,19 @@ const anyObject = {
     const o = {}
     while (len-- > 0) {
       const key = utf8.decode(state)
-      o[key] = any.decode(state)
+      const value = any.decode(state)
+      // Assigning to __proto__ would replace the prototype of the object rather
+      // than add a key, so it is defined as an own property like JSON.parse does.
+      if (key === '__proto__') {
+        Object.defineProperty(o, key, {
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true
+        })
+      } else {
+        o[key] = value
+      }
     }
     return o
   }
