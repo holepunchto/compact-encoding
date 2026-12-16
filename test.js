@@ -1563,6 +1563,22 @@ test('any', function (t) {
   t.alike(enc.decode(enc.any, enc.encode(enc.any, arr)), [null, null, null])
 })
 
+test('any encodes integers outside the safe range as floats', function (t) {
+  const values = [2 ** 53, 2 ** 64, 1e21, Number.MAX_VALUE, -(2 ** 52) - 2, -(2 ** 53), -1e21]
+
+  for (const n of values) {
+    const buf = enc.encode(enc.any, n)
+    t.is(buf[0], 6, n + ' is tagged as float64')
+    t.is(enc.decode(enc.any, buf), n)
+  }
+
+  const o = { big: 2 ** 60, small: -(2 ** 60), arr: [1, 2 ** 64] }
+  t.alike(enc.decode(enc.any, enc.encode(enc.any, o)), o)
+
+  t.is(enc.encode(enc.any, Number.MAX_SAFE_INTEGER)[0], 4, 'safe uint stays uint')
+  t.is(enc.encode(enc.any, -(2 ** 52))[0], 5, 'safe int stays int')
+})
+
 test('any decodes a __proto__ key as an own property', function (t) {
   const o = JSON.parse('{"__proto__":{"isAdmin":true}}')
   const decoded = enc.decode(enc.any, enc.encode(enc.any, o))
