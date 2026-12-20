@@ -107,11 +107,14 @@ to build others on top. Feel free to PR more that are missing.
 - `cenc.bigint64` - Encodes a fixed size bigint64 using `cenc.biguint64` with ZigZag encoding. Writes the same bytes as `cenc.int64` and carries the whole 64 bit range, which `cenc.int64` cannot.
 - `cenc.biguint` - Encodes a biguint with its word count uint prefixed.
 - `cenc.bigint` - Encodes a bigint using `cenc.biguint` with ZigZag encoding.
+- `cenc.lexint` - Encodes a uint so the encoded bytes sort in the same order as the numbers. Large numbers are not stored exactly, so they may decode to a slightly different value.
 - `cenc.float32` - Encodes a fixed size float32.
 - `cenc.float64` - Encodes a fixed size float64.
 - `cenc.buffer` - Encodes a buffer with its length uint prefixed.
 - `cenc.optionalBuffer` - Like `cenc.buffer`, but also accepts `null`. An empty buffer and `null` both encode as length 0, which decodes as `null`.
 - `cenc.raw.buffer` - Encodes a buffer without a length prefixed.
+- `cenc.binary` - Like `cenc.buffer`, but also accepts a string, which is written as utf-8. Decodes as a buffer.
+- `cenc.raw.binary` - Like `cenc.binary`, without a length prefixed.
 - `cenc.arraybuffer` - Encodes an arraybuffer with its length uint prefixed.
 - `cenc.raw.arraybuffer` - Encodes an arraybuffer without a length prefixed.
 - `cenc.uint8array` - Encodes a uint8array with its element length uint prefixed.
@@ -160,6 +163,7 @@ to build others on top. Feel free to PR more that are missing.
 - `cenc.date(d)` - Encodes a date object.
 - `cenc.array(enc)` - Makes an array encoder from another encoder. Arrays are uint prefixed with their length.
 - `cenc.raw.array(enc)` - Makes an array encoder from another encoder, without a length prefixed.
+- `cenc.frame(enc)` - Makes an encoder that prefixes the value of another encoder with its byte length. Decoding reads the value within that length and skips the rest of it.
 - `cenc.record(keyEnc, valueEnc)` - Makes a record encoder from a key and a value encoder. Keys are always strings, so `keyEnc` has to be a string encoding. Records are uint prefixed with their number of pairs. The order the pairs are written in is undefined, so two encoders may order the same record differently.
 - `cenc.stringRecord` - Encodes a record of strings to strings.
 - `cenc.orderedRecord(keyEnc, valueEnc)` - Same as `cenc.record`, but the keys are sorted before being written, so a record encodes to the same bytes whatever order its keys were set in. Keys sort by their own utf-8 bytes rather than by what `keyEnc` writes, which is the comparison every language can reproduce. Keys that encode to the same bytes, two different unpaired surrogates say, keep the order they were set in.
@@ -171,11 +175,11 @@ to build others on top. Feel free to PR more that are missing.
 - `cenc.any` - Encodes any JSON representable value into a self described buffer. Like JSON + buffer, but using compact types. Useful for schemaless codecs.
 - `cenc.port` - Encodes a port number for network addresses.
 - `cenc.ipv4` - Encodes an IPv4 network address.
-- `cenc.ipv4Address` Encodes an IPv4 network address and a port number.
+- `cenc.ipv4Address` - Encodes an IPv4 network address and a port number.
 - `cenc.ipv6` - Encodes an IPv6 network address.
-- `cenc.ipv6Address` Encodes an IPv6 network address and a port number.
+- `cenc.ipv6Address` - Encodes an IPv6 network address and a port number.
 - `cenc.ip` - Encodes a dual IPv4/6 network address.
-- `cenc.ipAddress` Encodes a dual IPv4/6 network address and a port number.
+- `cenc.ipAddress` - Encodes a dual IPv4/6 network address and a port number.
 - `cenc.from(enc)` - Makes a compact encoder from a [codec](https://github.com/mafintosh/codecs) or [abstract-encoding](https://github.com/mafintosh/abstract-encoding).
 - `cenc.none` - Helper for when you want to just express nothing
 
