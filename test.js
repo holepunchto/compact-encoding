@@ -1413,6 +1413,17 @@ test('lexint: small numbers', function (t) {
   t.end()
 })
 
+test('lexint: numbers just past 2^32', function (t) {
+  let prev = enc.encode(enc.lexint, 2 ** 32 - 1)
+  for (let n = 2 ** 32; n <= 2 ** 32 + 251; n++) {
+    const cur = enc.encode(enc.lexint, n)
+    if (b4a.compare(cur, prev) < 1) t.fail('cur <= prev')
+    if (enc.decode(enc.lexint, cur) !== n) t.fail('decoded wrong')
+    prev = cur
+  }
+  t.ok(true)
+})
+
 test('lexint: throws', function (t) {
   t.exception(() => {
     enc.decode(enc.lexint, b4a.alloc(1, 251))
