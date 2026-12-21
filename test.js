@@ -1666,6 +1666,38 @@ test('ipv6', function (t) {
   })
 })
 
+test('ipv6 with ipv4 tail', function (t) {
+  const ip = '::ffff:127.0.0.1'
+  const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
+
+  t.alike(enc.encode(enc.ipv6, ip), buf)
+  t.alike(enc.decode(enc.ipv6, buf), '0:0:0:0:0:ffff:7f00:1')
+
+  t.test('after a full prefix', function (t) {
+    const buf = Buffer.from([0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 1, 2, 3, 4])
+    t.alike(enc.encode(enc.ipv6, '1:2:3:4:5:6:1.2.3.4'), buf)
+  })
+
+  t.test('whose digits fit a hex group', function (t) {
+    const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 1, 2, 3, 4])
+    t.alike(enc.encode(enc.ipv6, '::ffff:1.2.3.4'), buf)
+  })
+
+  t.test('no room for ipv4', function (t) {
+    t.exception.all(() => enc.encode(enc.ipv6, '1:2:3:4:5:6:7:1.2.3.4'), /ipv6 must have 8 parts/)
+  })
+
+  t.test('refuses a bad tail', function (t) {
+    t.exception.all(() => enc.encode(enc.ipv6, '::ffff:256.0.0.1'), /255/)
+    t.exception.all(() => enc.encode(enc.ipv6, '::ffff:1.2.3'), /ipv4 must have 4 parts/)
+  })
+
+  t.test('ip with ipv4 tail uses family 6', function (t) {
+    const buf = Buffer.from([6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
+    t.alike(enc.encode(enc.ip, '::ffff:127.0.0.1'), buf)
+  })
+})
+
 test('ipv4 refuses a part its byte cannot hold', function (t) {
   t.is(enc.decode(enc.ipv4, enc.encode(enc.ipv4, '255.255.255.255')), '255.255.255.255')
 

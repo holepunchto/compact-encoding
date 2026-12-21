@@ -1373,13 +1373,21 @@ const ipv6 = (exports.ipv6 = {
     let split = null
 
     while (i < string.length) {
+      const group = i
       let n = 0
       let c
 
       while (i < string.length && (c = string.charCodeAt(i++)) !== /* : */ 0x3a) {
+        if (c === /* . */ 0x2e) break
         if (c >= 0x30 && c <= 0x39) n = n * 0x10 + (c - /* 0 */ 0x30)
         else if (c >= 0x41 && c <= 0x46) n = n * 0x10 + (c - /* A */ 0x41 + 10)
         else if (c >= 0x61 && c <= 0x66) n = n * 0x10 + (c - /* a */ 0x61 + 10)
+      }
+
+      if (c === /* . */ 0x2e) {
+        if (end - state.start < 4) throw wrongPartCount('ipv6', 8)
+        ipv4.encode(state, string.slice(group))
+        break
       }
 
       if (n > 0xffff) throw outsideWidth(0xffff)
