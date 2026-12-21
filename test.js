@@ -1667,10 +1667,12 @@ test('ipv6', function (t) {
 })
 
 test('ipv6 encodes an ipv4 tail', function (t) {
-  const ip = '::ffff:127.0.0.1'
   const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
+  t.alike(enc.encode(enc.ipv6, '::ffff:127.0.0.1'), buf)
+})
 
-  t.alike(enc.encode(enc.ipv6, ip), buf)
+test('ipv6 decodes an ipv4-mapped address as hex groups', function (t) {
+  const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
   t.alike(enc.decode(enc.ipv6, buf), '0:0:0:0:0:ffff:7f00:1')
 })
 
