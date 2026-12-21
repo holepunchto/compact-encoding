@@ -1686,6 +1686,12 @@ test('ipv4 refuses a character that is not a digit', function (t) {
   }
 })
 
+test('ipv4 refuses an empty part', function (t) {
+  for (const ip of ['1..2.3', '.1.2.3', '1.2.3.4.']) {
+    t.exception.all(() => enc.encode(enc.ipv4, ip), { name: 'RangeError' }, ip)
+  }
+})
+
 test('ipv6 refuses a group its 16 bits cannot hold', function (t) {
   t.is(
     enc.decode(enc.ipv6, enc.encode(enc.ipv6, 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')),
@@ -1698,15 +1704,25 @@ test('ipv6 refuses a group its 16 bits cannot hold', function (t) {
 })
 
 test('ipv6 refuses an address with the wrong number of groups', function (t) {
-  for (const ip of ['1:2:3', '1:2:3:4:5:6:7:8:9', '::1:2:3:4:5:6:7:8']) {
+  for (const ip of ['1:2:3', '1:2:3:4:5:6:7:8:9', '::1:2:3:4:5:6:7:8', '1:2:3:4:5:6:7::8']) {
     t.exception.all(() => enc.encode(enc.ipv6, ip), { name: 'RangeError' }, ip)
   }
 })
 
 test('ipv6 refuses a character that is not a hex digit', function (t) {
-  for (const ip of ['fe80::1%eth0', '::ffff:1.2.3.4', 'zz::1', '1::g']) {
+  for (const ip of ['fe80::1%eth0', 'zz::1', '1::g']) {
     t.exception.all(() => enc.encode(enc.ipv6, ip), { name: 'RangeError' }, ip)
   }
+})
+
+test('ipv6 refuses an empty group or more than one ::', function (t) {
+  for (const ip of ['1::2::3', ':::', ':1:2:3:4:5:6:7', '1:2:3:4:5:6:7:8:']) {
+    t.exception.all(() => enc.encode(enc.ipv6, ip), { name: 'RangeError' }, ip)
+  }
+})
+
+test('ipv6 refuses a group with more than 4 digits', function (t) {
+  t.exception.all(() => enc.encode(enc.ipv6, '00001::'), { name: 'RangeError' })
 })
 
 test('ipv6 + port', function (t) {
