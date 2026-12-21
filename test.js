@@ -1702,11 +1702,6 @@ test('ipv6 refuses an invalid ipv4 tail', function (t) {
   })
 })
 
-test('ip encodes an ipv6 with an ipv4 tail as family 6', function (t) {
-  const buf = Buffer.from([6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
-  t.alike(enc.encode(enc.ip, '::ffff:127.0.0.1'), buf)
-})
-
 test('ipv6 refuses a group its 16 bits cannot hold', function (t) {
   t.is(
     enc.decode(enc.ipv6, enc.encode(enc.ipv6, 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')),
@@ -1746,6 +1741,11 @@ test('dual ip', function (t) {
 
     t.alike(enc.decode(enc.ip, enc.encode(enc.ip, host)), host, 'ipv6')
   }
+})
+
+test('ip encodes an ipv6 with an ipv4 tail as family 6', function (t) {
+  const buf = Buffer.from([6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
+  t.alike(enc.encode(enc.ip, '::ffff:127.0.0.1'), buf)
 })
 
 test('dual ip + port', function (t) {
