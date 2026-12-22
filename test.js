@@ -1666,6 +1666,44 @@ test('ipv6', function (t) {
   })
 })
 
+test('ipv6 encodes an ipv4 tail', function (t) {
+  const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
+  t.alike(enc.encode(enc.ipv6, '::ffff:127.0.0.1'), buf)
+})
+
+test('ipv6 decodes an ipv4-mapped address as hex groups', function (t) {
+  const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
+  t.alike(enc.decode(enc.ipv6, buf), '0:0:0:0:0:ffff:7f00:1')
+})
+
+test('ipv6 encodes an ipv4 tail after a full prefix', function (t) {
+  const buf = Buffer.from([0, 1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 1, 2, 3, 4])
+  t.alike(enc.encode(enc.ipv6, '1:2:3:4:5:6:1.2.3.4'), buf)
+})
+
+test('ipv6 encodes an ipv4 tail as decimal octets', function (t) {
+  const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 1, 2, 3, 4])
+  t.alike(enc.encode(enc.ipv6, '::ffff:1.2.3.4'), buf)
+})
+
+test('ipv6 refuses an ipv4 tail with no room left', function (t) {
+  t.exception.all(() => enc.encode(enc.ipv6, '1:2:3:4:5:6:7:1.2.3.4'), {
+    name: 'RangeError',
+    message: /ipv6 must have 8 parts/
+  })
+})
+
+test('ipv6 refuses an invalid ipv4 tail', function (t) {
+  t.exception.all(() => enc.encode(enc.ipv6, '::ffff:256.0.0.1'), {
+    name: 'RangeError',
+    message: /between 0 and 255$/
+  })
+  t.exception.all(() => enc.encode(enc.ipv6, '::ffff:1.2.3'), {
+    name: 'RangeError',
+    message: /ipv4 must have 4 parts/
+  })
+})
+
 test('ipv4 refuses a part its byte cannot hold', function (t) {
   t.is(enc.decode(enc.ipv4, enc.encode(enc.ipv4, '255.255.255.255')), '255.255.255.255')
 
@@ -1677,6 +1715,32 @@ test('ipv4 refuses a part its byte cannot hold', function (t) {
 test('ipv4 refuses an address without exactly 4 parts', function (t) {
   for (const ip of ['', '1.2', '1.2.3', '1.2.3.4.5']) {
     t.exception.all(() => enc.encode(enc.ipv4, ip), { name: 'RangeError' }, ip)
+  }
+})
+
+test('ipv4 refuses a character that is not a digit', function (t) {
+  for (const ip of ['10.0.0.1x', '1.2.3.a', '1.2.3.-1', ' 1.2.3.4']) {
+    t.exception.all(
+      () => enc.encode(enc.ipv4, ip),
+      {
+        name: 'RangeError',
+        message: /ipv4 has an invalid character/
+      },
+      ip
+    )
+  }
+})
+
+test('ipv6 refuses an ipv4 tail with a character that is not a digit', function (t) {
+  for (const ip of ['::ffff:10.0.0.1:0', '::ffff:10.0.0.1x', '::1.2.3.0:']) {
+    t.exception.all(
+      () => enc.encode(enc.ipv6, ip),
+      {
+        name: 'RangeError',
+        message: /ipv4 has an invalid character/
+      },
+      ip
+    )
   }
 })
 
@@ -1719,6 +1783,11 @@ test('dual ip', function (t) {
 
     t.alike(enc.decode(enc.ip, enc.encode(enc.ip, host)), host, 'ipv6')
   }
+})
+
+test('ip encodes an ipv6 with an ipv4 tail as family 6', function (t) {
+  const buf = Buffer.from([6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])
+  t.alike(enc.encode(enc.ip, '::ffff:127.0.0.1'), buf)
 })
 
 test('dual ip + port', function (t) {
