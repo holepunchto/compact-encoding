@@ -1718,6 +1718,32 @@ test('ipv4 refuses an address without exactly 4 parts', function (t) {
   }
 })
 
+test('ipv4 refuses a character that is not a digit', function (t) {
+  for (const ip of ['10.0.0.1x', '1.2.3.a', '1.2.3.-1', ' 1.2.3.4']) {
+    t.exception.all(
+      () => enc.encode(enc.ipv4, ip),
+      {
+        name: 'RangeError',
+        message: /ipv4 has an invalid character/
+      },
+      ip
+    )
+  }
+})
+
+test('ipv6 refuses an ipv4 tail with a character that is not a digit', function (t) {
+  for (const ip of ['::ffff:10.0.0.1:0', '::ffff:10.0.0.1x', '::1.2.3.0:']) {
+    t.exception.all(
+      () => enc.encode(enc.ipv6, ip),
+      {
+        name: 'RangeError',
+        message: /ipv4 has an invalid character/
+      },
+      ip
+    )
+  }
+})
+
 test('ipv6 refuses a group its 16 bits cannot hold', function (t) {
   t.is(
     enc.decode(enc.ipv6, enc.encode(enc.ipv6, 'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')),
