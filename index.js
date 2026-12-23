@@ -1563,7 +1563,12 @@ function getType(o) {
   if (typeof o === 'boolean') return 1
   if (typeof o === 'string') return 2
   if (typeof o === 'number') {
-    if (Number.isInteger(o)) return o >= 0 ? 4 : 5
+    // Integers beyond what uint and int carry fall back to float64, which holds
+    // them exactly, as any has no way to take a bigint codec instead.
+    if (Number.isInteger(o)) {
+      if (o >= 0 && o <= Number.MAX_SAFE_INTEGER) return 4
+      if (o < 0 && o >= MIN_SAFE_INT) return 5
+    }
     return 6
   }
   if (b4a.isBuffer(o)) return 3
