@@ -1330,21 +1330,25 @@ const ipv4 = (exports.ipv4 = {
     const end = start + 4
 
     let i = 0
+    let c
 
     while (i < string.length) {
       let n = 0
-      let c
+      let digits = 0
 
       while (i < string.length && (c = string.charCodeAt(i++)) !== /* . */ 0x2e) {
         if (c < 0x30 || c > 0x39) throw invalidCharacter('ipv4')
         n = n * 10 + (c - /* 0 */ 0x30)
+        digits++
       }
 
+      if (digits === 0) throw invalidAddress('ipv4')
       if (n > 0xff) throw outsideWidth(0xff)
       if (state.start === end) throw wrongPartCount('ipv4', 4)
       state.buffer[state.start++] = n
     }
 
+    if (c === /* . */ 0x2e) throw invalidAddress('ipv4')
     if (state.start !== end) throw wrongPartCount('ipv4', 4)
   },
   decode(state) {
@@ -1372,12 +1376,18 @@ const ipv6 = (exports.ipv6 = {
     const end = start + 16
 
     let i = 0
+    let c
     let split = null
+
+    if (string.charCodeAt(0) === /* : */ 0x3a && string.charCodeAt(1) === /* : */ 0x3a) {
+      i = 2
+      split = state.start
+    }
 
     while (i < string.length) {
       const groupStart = i
       let n = 0
-      let c
+      let digits = 0
 
       while (
         i < string.length &&
@@ -1387,6 +1397,8 @@ const ipv6 = (exports.ipv6 = {
         if (c >= 0x30 && c <= 0x39) n = n * 0x10 + (c - /* 0 */ 0x30)
         else if (c >= 0x41 && c <= 0x46) n = n * 0x10 + (c - /* A */ 0x41 + 10)
         else if (c >= 0x61 && c <= 0x66) n = n * 0x10 + (c - /* a */ 0x61 + 10)
+        else throw invalidCharacter('ipv6')
+        digits++
       }
 
       if (c === /* . */ 0x2e) {
@@ -1395,18 +1407,23 @@ const ipv6 = (exports.ipv6 = {
         break
       }
 
+      if (digits === 0) throw invalidAddress('ipv6')
       if (n > 0xffff) throw outsideWidth(0xffff)
+      if (digits > 4) throw invalidAddress('ipv6')
       if (state.start === end) throw wrongPartCount('ipv6', 8)
       state.buffer[state.start++] = n >>> 8
       state.buffer[state.start++] = n
 
       if (i < string.length && string.charCodeAt(i) === /* : */ 0x3a) {
+        if (split !== null) throw invalidAddress('ipv6')
         i++
         split = state.start
       }
     }
 
+    if (c === /* : */ 0x3a && split !== state.start) throw invalidAddress('ipv6')
     if (split === null && state.start !== end) throw wrongPartCount('ipv6', 8)
+    if (split !== null && state.start === end) throw wrongPartCount('ipv6', 8)
 
     if (split !== null) {
       const offset = end - state.start
@@ -1762,4 +1779,8 @@ function wrongPartCount(name, parts) {
 
 function invalidCharacter(name) {
   return new RangeError(`${name} has an invalid character`)
+}
+
+function invalidAddress(name) {
+  return new RangeError(`${name} is not a valid address`)
 }
