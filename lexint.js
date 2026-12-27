@@ -53,7 +53,7 @@ function encode(state, num) {
     state.buffer[state.start++] = x & 0xff
   } else {
     // need to use Math here as bitwise ops are 32 bit
-    const exp = Math.floor(Math.log(x) / Math.log(2)) - 32
+    const exp = Math.max(0, Math.floor(Math.log(x) / Math.log(2)) - 32)
     state.buffer[state.start++] = 0xff
 
     encode(state, exp)
