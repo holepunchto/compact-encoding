@@ -1196,6 +1196,28 @@ test('fixed32', function (t) {
   t.exception(() => enc.fixed32.decode(state))
 })
 
+test('fixed48', function (t) {
+  const state = enc.state()
+
+  enc.fixed48.preencode(state, b4a.alloc(48).fill('a'))
+  t.alike(state, enc.state(0, 48))
+  enc.fixed48.preencode(state, b4a.alloc(48).fill('b'))
+  t.alike(state, enc.state(0, 96))
+
+  state.buffer = b4a.alloc(state.end)
+  enc.fixed48.encode(state, b4a.alloc(48).fill('a'))
+  t.alike(state, enc.state(48, 96, b4a.alloc(96).fill('a', 0, 48)))
+  enc.fixed48.encode(state, b4a.alloc(48).fill('b'))
+  t.alike(state, enc.state(96, 96, b4a.alloc(96).fill('a', 0, 48).fill('b', 48, 96)))
+
+  state.start = 0
+  t.alike(enc.fixed48.decode(state), b4a.alloc(48).fill('a'))
+  t.alike(enc.fixed48.decode(state), b4a.alloc(48).fill('b'))
+  t.is(state.start, state.end)
+
+  t.exception(() => enc.fixed48.decode(state))
+})
+
 test('fixed64', function (t) {
   const state = enc.state()
 

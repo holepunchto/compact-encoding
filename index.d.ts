@@ -128,6 +128,7 @@ export const fixed8: Encoder<Uint8Array>
 export const fixed16: Encoder<Uint8Array>
 export const fixed24: Encoder<Uint8Array>
 export const fixed32: Encoder<Uint8Array>
+export const fixed48: Encoder<Uint8Array>
 export const fixed64: Encoder<Uint8Array>
 
 export function array<I, O>(enc: Encoder<I, O>): Encoder<I[], O[]>

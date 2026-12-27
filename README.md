@@ -155,6 +155,7 @@ to build others on top. Feel free to PR more that are missing.
 - `cenc.fixed16` - Encodes a fixed 16 byte buffer.
 - `cenc.fixed24` - Encodes a fixed 24 byte buffer.
 - `cenc.fixed32` - Encodes a fixed 32 byte buffer.
+- `cenc.fixed48` - Encodes a fixed 48 byte buffer.
 - `cenc.fixed64` - Encodes a fixed 64 byte buffer.
 - `cenc.fixed(n)` - Makes a fixed sized encoder.
 - `cenc.date(d)` - Encodes a date object.
