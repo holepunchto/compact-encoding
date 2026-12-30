@@ -49,6 +49,13 @@ interface Raw<T extends Uint8Array = Uint8Array> extends Encoder<T> {
   ndjson: Encoder<unknown>
 }
 
+/**
+ * Thrown when the data being decoded does not hold a valid value.
+ */
+export class DecodingError extends Error {
+  code: 'DECODING_ERROR'
+}
+
 export const raw: Raw
 
 export const uint: Encoder<number>

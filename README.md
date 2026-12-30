@@ -61,6 +61,8 @@ Updates `state.start` to point after the encoded value when done.
 Decodes a value from `state.buffer` as position `state.start`.
 Updates `state.start` to point after the decoded value when done in the buffer.
 
+Throws a `DecodingError`, with `err.code` set to `DECODING_ERROR`, if the data does not hold a valid value.
+
 ## Helpers
 
 If you are just encoding to a buffer or decoding from one you can use the `encode` and `decode` helpers
