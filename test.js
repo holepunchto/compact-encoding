@@ -2048,7 +2048,6 @@ test('decoders throw nothing but decoding errors', function (t) {
   for (const [name, codec] of [...Object.entries({ ...enc, array }), ...Object.entries(enc.raw)]) {
     if (typeof codec.decode !== 'function') continue
 
-    // The first byte is often a length, a type or the width of what follows, so try them all.
     for (let i = 0; i < 256; i++) {
       const buffer = b4a.alloc(17, 0xff)
       buffer[0] = i
