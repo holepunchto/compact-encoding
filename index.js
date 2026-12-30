@@ -1700,13 +1700,13 @@ function validateSafeInt(n, alt) {
 
 function validateUint(n, alt) {
   if (!Number.isInteger(n)) throw uintNotInteger()
-  if (!(n >= 0 && n <= Number.MAX_SAFE_INTEGER)) throw outsideUintRange(alt)
+  if (!(n >= 0 && n <= Number.MAX_SAFE_INTEGER)) throw outsideUintRange(alt, RangeError)
   return n
 }
 
 function validateInt(n, alt) {
   if (!Number.isInteger(n)) throw intNotInteger()
-  if (!(n >= MIN_SAFE_INT && n <= MAX_SAFE_INT)) throw outsideIntRange(alt)
+  if (!(n >= MIN_SAFE_INT && n <= MAX_SAFE_INT)) throw outsideIntRange(alt, RangeError)
   return n
 }
 
@@ -1736,12 +1736,12 @@ function validateBigWidth(n, max) {
 // enough to be inlined, which building a message inline would put a stop to.
 // Kept out here, the message costs nothing until it is actually thrown.
 
-function outsideUintRange(alt, Type = RangeError) {
+function outsideUintRange(alt, Type) {
   const range = `uint must be between 0 and ${Number.MAX_SAFE_INTEGER}`
   return new Type(alt ? `${range}, use ${alt}` : range)
 }
 
-function outsideIntRange(alt, Type = RangeError) {
+function outsideIntRange(alt, Type) {
   const range = `int must be between ${MIN_SAFE_INT} and ${MAX_SAFE_INT}`
   return new Type(alt ? `${range}, use ${alt}` : range)
 }
