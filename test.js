@@ -276,22 +276,22 @@ test('integers beyond the safe range throw instead of silently corrupting', func
   t.exception.all(() => enc.int.encode(big, 2 ** 53), { name: 'RangeError' })
 
   // Decoding the same first unsafe integer rejects instead of returning an unsafe Number.
-  t.exception.all(
+  t.exception(
     () => enc.uint.decode(enc.state(0, 9, b4a.concat([b4a.from([0xff]), uint64(unsafe, true)]))),
-    { name: 'RangeError' }
+    { name: 'DecodingError' }
   )
-  t.exception.all(
+  t.exception(
     () => enc.int.decode(enc.state(0, 9, b4a.concat([b4a.from([0xff]), uint64(unsafe, true)]))),
-    { name: 'RangeError' }
+    { name: 'DecodingError' }
   )
-  t.exception.all(() => enc.uint56.decode(enc.state(0, 7, uint64(unsafe, true).subarray(0, 7))), {
-    name: 'RangeError'
+  t.exception(() => enc.uint56.decode(enc.state(0, 7, uint64(unsafe, true).subarray(0, 7))), {
+    name: 'DecodingError'
   })
-  t.exception.all(() => enc.uint64.decode(enc.state(0, 8, uint64(unsafe, true))), {
-    name: 'RangeError'
+  t.exception(() => enc.uint64.decode(enc.state(0, 8, uint64(unsafe, true))), {
+    name: 'DecodingError'
   })
-  t.exception.all(() => enc.uint64be.decode(enc.state(0, 8, uint64(unsafe, false))), {
-    name: 'RangeError'
+  t.exception(() => enc.uint64be.decode(enc.state(0, 8, uint64(unsafe, false))), {
+    name: 'DecodingError'
   })
 })
 
@@ -2041,19 +2041,43 @@ test('out of range names nothing when no codec carries the value', function (t) 
   })
 })
 
+test('decoders throw nothing but decoding errors', function (t) {
+  const array = enc.array(enc.uint)
+  const others = new Set()
+
+  for (const [name, codec] of [...Object.entries({ ...enc, array }), ...Object.entries(enc.raw)]) {
+    if (typeof codec.decode !== 'function') continue
+
+    for (let i = 0; i < 256; i++) {
+      const buffer = b4a.alloc(17, 0xff)
+      buffer[0] = i
+
+      for (const end of [0, 1, 17]) {
+        try {
+          codec.decode(enc.state(0, end, buffer))
+        } catch (err) {
+          if (err.code !== 'DECODING_ERROR') others.add(name + ': ' + err)
+        }
+      }
+    }
+  }
+
+  t.alike([...others], [])
+})
+
 test('out of range on decode names the codec that carries the value', function (t) {
   const ones = (n) => b4a.from('ff'.repeat(n), 'hex')
 
-  t.exception.all(() => enc.decode(enc.uint, b4a.concat([b4a.from([0xff]), ones(8)])), {
-    name: 'RangeError',
+  t.exception(() => enc.decode(enc.uint, b4a.concat([b4a.from([0xff]), ones(8)])), {
+    name: 'DecodingError',
     message: /use biguint$/
   })
-  t.exception.all(() => enc.decode(enc.uint64, ones(8)), {
-    name: 'RangeError',
+  t.exception(() => enc.decode(enc.uint64, ones(8)), {
+    name: 'DecodingError',
     message: /use biguint64$/
   })
-  t.exception.all(() => enc.decode(enc.int64, ones(8)), {
-    name: 'RangeError',
+  t.exception(() => enc.decode(enc.int64, ones(8)), {
+    name: 'DecodingError',
     message: /^int must be between -4503599627370496 and 4503599627370495, use bigint64$/
   })
 })
@@ -2061,16 +2085,16 @@ test('out of range on decode names the codec that carries the value', function (
 test('out of range on decode names nothing when no codec carries the value', function (t) {
   const ones = (n) => b4a.from('ff'.repeat(n), 'hex')
 
-  t.exception.all(() => enc.decode(enc.uint56, ones(7)), {
-    name: 'RangeError',
+  t.exception(() => enc.decode(enc.uint56, ones(7)), {
+    name: 'DecodingError',
     message: /^uint must be between 0 and 9007199254740991$/
   })
-  t.exception.all(() => enc.decode(enc.uint64be, ones(8)), {
-    name: 'RangeError',
+  t.exception(() => enc.decode(enc.uint64be, ones(8)), {
+    name: 'DecodingError',
     message: /^uint must be between 0 and 9007199254740991$/
   })
-  t.exception.all(() => enc.decode(enc.int56, ones(7)), {
-    name: 'RangeError',
+  t.exception(() => enc.decode(enc.int56, ones(7)), {
+    name: 'DecodingError',
     message: /^int must be between -4503599627370496 and 4503599627370495$/
   })
 })
@@ -2159,12 +2183,12 @@ test('the big-endian family names nothing out of range', function (t) {
   })
 
   const ones = b4a.from('ff'.repeat(8), 'hex')
-  t.exception.all(() => enc.decode(enc.int64be, ones), {
-    name: 'RangeError',
+  t.exception(() => enc.decode(enc.int64be, ones), {
+    name: 'DecodingError',
     message: intRange
   })
-  t.exception.all(() => enc.decode(enc.uintbe, b4a.concat([b4a.from([0xff]), ones])), {
-    name: 'RangeError',
+  t.exception(() => enc.decode(enc.uintbe, b4a.concat([b4a.from([0xff]), ones])), {
+    name: 'DecodingError',
     message: uintRange
   })
 })

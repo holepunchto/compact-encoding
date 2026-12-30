@@ -1,3 +1,5 @@
+const DecodingError = require('./errors')
+
 module.exports = {
   preencode,
   encode,
@@ -68,14 +70,14 @@ function encode(state, num) {
 function decode(state) {
   const max = 251
 
-  if (state.end - state.start < 1) throw new Error('Out of bounds')
+  if (state.end - state.start < 1) throw new DecodingError('Out of bounds')
 
   const flag = state.buffer[state.start++]
 
   if (flag < max) return flag
 
   if (state.end - state.start < flag - max + 1) {
-    throw new Error('Out of bounds.')
+    throw new DecodingError('Out of bounds.')
   }
 
   if (flag < 252) {
@@ -108,7 +110,7 @@ function decode(state) {
 
   const exp = decode(state)
 
-  if (state.end - state.start < 6) throw new Error('Out of bounds')
+  if (state.end - state.start < 6) throw new DecodingError('Out of bounds')
 
   let rem = 0
   for (let i = 5; i >= 0; i--) {

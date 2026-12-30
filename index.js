@@ -2,6 +2,8 @@ const b4a = require('b4a')
 
 const { BE } = require('./endian')
 
+const DecodingError = (exports.DecodingError = require('./errors'))
+
 // Zig-zag doubles the magnitude of a value before it is written as a uint, so
 // an int only reaches half as far as a uint of the same width does.
 const MAX_SAFE_INT = 2 ** 52 - 1
@@ -60,7 +62,7 @@ const uint = (exports.uint = {
     const start = state.start
     const end = state.end
 
-    if (start >= end) throw new Error('Out of bounds')
+    if (start >= end) throw new DecodingError('Out of bounds')
 
     const a = buffer[start]
 
@@ -70,13 +72,13 @@ const uint = (exports.uint = {
     }
 
     if (a === 0xfd) {
-      if (end - start < 3) throw new Error('Out of bounds')
+      if (end - start < 3) throw new DecodingError('Out of bounds')
       state.start = start + 3
       return buffer[start + 1] + buffer[start + 2] * 0x100
     }
 
     if (a === 0xfe) {
-      if (end - start < 5) throw new Error('Out of bounds')
+      if (end - start < 5) throw new DecodingError('Out of bounds')
       state.start = start + 5
       return (
         buffer[start + 1] +
@@ -86,7 +88,7 @@ const uint = (exports.uint = {
       )
     }
 
-    if (end - start < 9) throw new Error('Out of bounds')
+    if (end - start < 9) throw new DecodingError('Out of bounds')
     state.start = start + 9
     return validateSafeUint(
       buffer[start + 1] +
@@ -112,7 +114,7 @@ const uint8 = (exports.uint8 = {
     state.buffer[state.start++] = n
   },
   decode(state) {
-    if (state.start >= state.end) throw new Error('Out of bounds')
+    if (state.start >= state.end) throw new DecodingError('Out of bounds')
     return state.buffer[state.start++]
   }
 })
@@ -128,7 +130,7 @@ const uint16 = (exports.uint16 = {
   },
   decode(state) {
     const start = state.start
-    if (state.end - start < 2) throw new Error('Out of bounds')
+    if (state.end - start < 2) throw new DecodingError('Out of bounds')
     state.start = start + 2
     return read16(state.buffer, start)
   }
@@ -145,7 +147,7 @@ const uint16be = (exports.uint16be = {
   },
   decode(state) {
     const start = state.start
-    if (state.end - start < 2) throw new Error('Out of bounds')
+    if (state.end - start < 2) throw new DecodingError('Out of bounds')
     state.start = start + 2
     return read16be(state.buffer, start)
   }
@@ -162,7 +164,7 @@ const uint24 = (exports.uint24 = {
   },
   decode(state) {
     const start = state.start
-    if (state.end - start < 3) throw new Error('Out of bounds')
+    if (state.end - start < 3) throw new DecodingError('Out of bounds')
     state.start = start + 3
     return read24(state.buffer, start)
   }
@@ -179,7 +181,7 @@ const uint32 = (exports.uint32 = {
   },
   decode(state) {
     const start = state.start
-    if (state.end - start < 4) throw new Error('Out of bounds')
+    if (state.end - start < 4) throw new DecodingError('Out of bounds')
     state.start = start + 4
     return read32(state.buffer, start)
   }
@@ -196,7 +198,7 @@ const uint32be = (exports.uint32be = {
   },
   decode(state) {
     const start = state.start
-    if (state.end - start < 4) throw new Error('Out of bounds')
+    if (state.end - start < 4) throw new DecodingError('Out of bounds')
     state.start = start + 4
     return read32be(state.buffer, start)
   }
@@ -217,7 +219,7 @@ const uint40 = (exports.uint40 = {
   decode(state) {
     const buffer = state.buffer
     const start = state.start
-    if (state.end - start < 5) throw new Error('Out of bounds')
+    if (state.end - start < 5) throw new DecodingError('Out of bounds')
     state.start = start + 5
     return buffer[start] + read32(buffer, start + 1) * 0x100
   }
@@ -238,7 +240,7 @@ const uint48 = (exports.uint48 = {
   decode(state) {
     const buffer = state.buffer
     const start = state.start
-    if (state.end - start < 6) throw new Error('Out of bounds')
+    if (state.end - start < 6) throw new DecodingError('Out of bounds')
     state.start = start + 6
     return read16(buffer, start) + read32(buffer, start + 2) * 0x10000
   }
@@ -348,7 +350,7 @@ function read32be(buffer, i) {
 function decodeUint64be(state) {
   const buffer = state.buffer
   const start = state.start
-  if (state.end - start < 8) throw new Error('Out of bounds')
+  if (state.end - start < 8) throw new DecodingError('Out of bounds')
   state.start = start + 8
   return read32be(buffer, start) * 0x100000000 + read32be(buffer, start + 4)
 }
@@ -358,7 +360,7 @@ function decodeUintbe(state) {
   const start = state.start
   const end = state.end
 
-  if (start >= end) throw new Error('Out of bounds')
+  if (start >= end) throw new DecodingError('Out of bounds')
 
   const a = buffer[start]
 
@@ -368,18 +370,18 @@ function decodeUintbe(state) {
   }
 
   if (a === 0xfd) {
-    if (end - start < 3) throw new Error('Out of bounds')
+    if (end - start < 3) throw new DecodingError('Out of bounds')
     state.start = start + 3
     return read16be(buffer, start + 1)
   }
 
   if (a === 0xfe) {
-    if (end - start < 5) throw new Error('Out of bounds')
+    if (end - start < 5) throw new DecodingError('Out of bounds')
     state.start = start + 5
     return read32be(buffer, start + 1)
   }
 
-  if (end - start < 9) throw new Error('Out of bounds')
+  if (end - start < 9) throw new DecodingError('Out of bounds')
   state.start = start + 9
   return read32be(buffer, start + 1) * 0x100000000 + read32be(buffer, start + 5)
 }
@@ -387,7 +389,7 @@ function decodeUintbe(state) {
 function decodeUint56(state) {
   const buffer = state.buffer
   const start = state.start
-  if (state.end - start < 7) throw new Error('Out of bounds')
+  if (state.end - start < 7) throw new DecodingError('Out of bounds')
   state.start = start + 7
   return read24(buffer, start) + read32(buffer, start + 3) * 0x1000000
 }
@@ -395,7 +397,7 @@ function decodeUint56(state) {
 function decodeUint64(state) {
   const buffer = state.buffer
   const start = state.start
-  if (state.end - start < 8) throw new Error('Out of bounds')
+  if (state.end - start < 8) throw new DecodingError('Out of bounds')
   state.start = start + 8
   return read32(buffer, start) + read32(buffer, start + 4) * 0x100000000
 }
@@ -640,7 +642,7 @@ const biguint64 = (exports.biguint64 = {
   },
   decode(state) {
     const start = state.start
-    if (state.end - start < 8) throw new Error('Out of bounds')
+    if (state.end - start < 8) throw new DecodingError('Out of bounds')
     state.start = start + 8
     return readBigUint64(state.buffer, start)
   }
@@ -676,7 +678,7 @@ const biguint = (exports.biguint = {
   },
   decode(state) {
     const len = uint.decode(state)
-    if (state.end - state.start < 8 * len) throw new Error('Out of bounds')
+    if (state.end - state.start < 8 * len) throw new DecodingError('Out of bounds')
     let n = 0n
     for (let i = len - 1; i >= 0; i--) {
       n = (n << 64n) + readBigUint64(state.buffer, state.start + i * 8)
@@ -719,7 +721,7 @@ exports.float32 = {
   decode(state) {
     const buffer = state.buffer
     const start = state.start
-    if (state.end - start < 4) throw new Error('Out of bounds')
+    if (state.end - start < 4) throw new DecodingError('Out of bounds')
     f32Bytes[0] = buffer[start]
     f32Bytes[1] = buffer[start + 1]
     f32Bytes[2] = buffer[start + 2]
@@ -753,7 +755,7 @@ exports.float64 = {
   decode(state) {
     const buffer = state.buffer
     const start = state.start
-    if (state.end - start < 8) throw new Error('Out of bounds')
+    if (state.end - start < 8) throw new DecodingError('Out of bounds')
     f64Bytes[0] = buffer[start]
     f64Bytes[1] = buffer[start + 1]
     f64Bytes[2] = buffer[start + 2]
@@ -777,7 +779,7 @@ const buffer = (exports.buffer = {
   },
   decode(state) {
     const len = uint.decode(state)
-    if (state.end - state.start < len) throw new Error('Out of bounds')
+    if (state.end - state.start < len) throw new DecodingError('Out of bounds')
     return state.buffer.subarray(state.start, (state.start += len))
   }
 })
@@ -794,7 +796,7 @@ exports.optionalBuffer = {
   decode(state) {
     const len = uint.decode(state)
     if (len === 0) return null
-    if (state.end - state.start < len) throw new Error('Out of bounds')
+    if (state.end - state.start < len) throw new DecodingError('Out of bounds')
     return state.buffer.subarray(state.start, (state.start += len))
   }
 }
@@ -825,7 +827,7 @@ exports.arraybuffer = {
   decode(state) {
     const len = uint.decode(state)
     const start = state.start
-    if (state.end - start < len) throw new Error('Out of bounds')
+    if (state.end - start < len) throw new DecodingError('Out of bounds')
     state.start = start + len
     return new Uint8Array(state.buffer.subarray(start, start + len)).buffer
   }
@@ -848,7 +850,7 @@ exports.bitarray = {
   },
   decode(state) {
     const n = uint.decode(state)
-    if (state.end - state.start < Math.ceil(n / 8)) throw new Error('Out of bounds')
+    if (state.end - state.start < Math.ceil(n / 8)) throw new DecodingError('Out of bounds')
     const m = new Array(n)
     for (let i = 0; i < n; i += 8) {
       const byte = state.buffer[state.start++]
@@ -883,7 +885,7 @@ function typedarray(TypedArray, swap) {
       const len = uint.decode(state)
       const byteLength = len * n
       const start = state.start
-      if (state.end - start < byteLength) throw new Error('Out of bounds')
+      if (state.end - start < byteLength) throw new DecodingError('Out of bounds')
       state.start = start + byteLength
 
       let buffer = state.buffer.buffer
@@ -930,7 +932,7 @@ function string(encoding) {
     },
     decode(state) {
       const len = uint.decode(state)
-      if (state.end - state.start < len) throw new Error('Out of bounds')
+      if (state.end - state.start < len) throw new DecodingError('Out of bounds')
       return b4a.toString(state.buffer, encoding, state.start, (state.start += len))
     },
     fixed(n) {
@@ -943,7 +945,7 @@ function string(encoding) {
           state.start += n
         },
         decode(state) {
-          if (state.end - state.start < n) throw new Error('Out of bounds')
+          if (state.end - state.start < n) throw new DecodingError('Out of bounds')
           return b4a.toString(state.buffer, encoding, state.start, (state.start += n))
         }
       }
@@ -1053,7 +1055,7 @@ const utf8 = {
   },
   decode(state) {
     const len = uint.decode(state)
-    if (state.end - state.start < len) throw new Error('Out of bounds')
+    if (state.end - state.start < len) throw new DecodingError('Out of bounds')
 
     const buffer = state.buffer
     const start = state.start
@@ -1083,7 +1085,7 @@ exports.bool = {
     state.buffer[state.start++] = b ? 1 : 0
   },
   decode(state) {
-    if (state.start >= state.end) throw Error('Out of bounds')
+    if (state.start >= state.end) throw new DecodingError('Out of bounds')
     return state.buffer[state.start++] === 1
   }
 }
@@ -1099,7 +1101,7 @@ const fixed = (exports.fixed = function fixed(n) {
       state.start += n
     },
     decode(state) {
-      if (state.end - state.start < n) throw new Error('Out of bounds')
+      if (state.end - state.start < n) throw new DecodingError('Out of bounds')
       return state.buffer.subarray(state.start, (state.start += n))
     }
   }
@@ -1124,7 +1126,7 @@ exports.array = function array(enc) {
     },
     decode(state) {
       const len = uint.decode(state)
-      if (len > 0x100000) throw new Error('Array is too big')
+      if (len > 0x100000) throw new DecodingError('Array is too big')
       if (len <= 2048) {
         const arr = new Array(len)
         for (let i = 0; i < len; i++) arr[i] = enc.decode(state)
@@ -1156,7 +1158,7 @@ exports.frame = function frame(enc) {
     decode(state) {
       const end = state.end
       const len = uint.decode(state)
-      if (state.start + len > end) throw new Error('Out of bounds')
+      if (state.start + len > end) throw new DecodingError('Out of bounds')
       state.end = state.start + len
       const m = enc.decode(state)
       state.start = state.end
@@ -1186,7 +1188,7 @@ exports.json = {
     utf8.encode(state, JSON.stringify(v))
   },
   decode(state) {
-    return JSON.parse(utf8.decode(state))
+    return parseJSON(utf8.decode(state))
   }
 }
 
@@ -1198,7 +1200,7 @@ exports.ndjson = {
     utf8.encode(state, JSON.stringify(v) + '\n')
   },
   decode(state) {
-    return JSON.parse(utf8.decode(state))
+    return parseJSON(utf8.decode(state))
   }
 }
 
@@ -1294,7 +1296,7 @@ const any = (exports.any = {
   },
   decode(state) {
     const t = uint.decode(state)
-    if (t >= anyTypes.length) throw new Error('Unknown type: ' + t)
+    if (t >= anyTypes.length) throw new DecodingError('Unknown type: ' + t)
     return anyTypes[t].decode(state)
   }
 })
@@ -1348,7 +1350,7 @@ const ipv4 = (exports.ipv4 = {
     if (state.start !== end) throw wrongPartCount('ipv4', 4)
   },
   decode(state) {
-    if (state.end - state.start < 4) throw new Error('Out of bounds')
+    if (state.end - state.start < 4) throw new DecodingError('Out of bounds')
     return (
       state.buffer[state.start++] +
       '.' +
@@ -1416,7 +1418,7 @@ const ipv6 = (exports.ipv6 = {
     state.start = end
   },
   decode(state) {
-    if (state.end - state.start < 16) throw new Error('Out of bounds')
+    if (state.end - state.start < 16) throw new DecodingError('Out of bounds')
     return (
       (state.buffer[state.start++] * 256 + state.buffer[state.start++]).toString(16) +
       ':' +
@@ -1676,27 +1678,35 @@ function zigZagEncodeBigInt(n) {
   return n < 0n ? ~(n << 1n) : n << 1n
 }
 
+function parseJSON(string) {
+  try {
+    return JSON.parse(string)
+  } catch (err) {
+    throw new DecodingError(err.message)
+  }
+}
+
 function validateSafeUint(n, alt) {
   if (n <= Number.MAX_SAFE_INTEGER) return n // Handles NaN as well
 
-  throw outsideUintRange(alt)
+  throw outsideUintRange(alt, DecodingError)
 }
 
 function validateSafeInt(n, alt) {
   if (n <= Number.MAX_SAFE_INTEGER) return n
 
-  throw outsideIntRange(alt)
+  throw outsideIntRange(alt, DecodingError)
 }
 
 function validateUint(n, alt) {
   if (!Number.isInteger(n)) throw uintNotInteger()
-  if (!(n >= 0 && n <= Number.MAX_SAFE_INTEGER)) throw outsideUintRange(alt)
+  if (!(n >= 0 && n <= Number.MAX_SAFE_INTEGER)) throw outsideUintRange(alt, RangeError)
   return n
 }
 
 function validateInt(n, alt) {
   if (!Number.isInteger(n)) throw intNotInteger()
-  if (!(n >= MIN_SAFE_INT && n <= MAX_SAFE_INT)) throw outsideIntRange(alt)
+  if (!(n >= MIN_SAFE_INT && n <= MAX_SAFE_INT)) throw outsideIntRange(alt, RangeError)
   return n
 }
 
@@ -1726,14 +1736,14 @@ function validateBigWidth(n, max) {
 // enough to be inlined, which building a message inline would put a stop to.
 // Kept out here, the message costs nothing until it is actually thrown.
 
-function outsideUintRange(alt) {
+function outsideUintRange(alt, Type) {
   const range = `uint must be between 0 and ${Number.MAX_SAFE_INTEGER}`
-  return new RangeError(alt ? `${range}, use ${alt}` : range)
+  return new Type(alt ? `${range}, use ${alt}` : range)
 }
 
-function outsideIntRange(alt) {
+function outsideIntRange(alt, Type) {
   const range = `int must be between ${MIN_SAFE_INT} and ${MAX_SAFE_INT}`
-  return new RangeError(alt ? `${range}, use ${alt}` : range)
+  return new Type(alt ? `${range}, use ${alt}` : range)
 }
 
 function negativeBigUint() {

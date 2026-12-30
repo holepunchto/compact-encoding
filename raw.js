@@ -1,6 +1,7 @@
 const b4a = require('b4a')
 
 const { BE } = require('./endian')
+const DecodingError = require('./errors')
 
 exports = module.exports = {
   preencode(state, b) {
@@ -153,7 +154,7 @@ exports.json = {
     utf8.encode(state, JSON.stringify(v))
   },
   decode(state) {
-    return JSON.parse(utf8.decode(state))
+    return parseJSON(utf8.decode(state))
   }
 }
 
@@ -165,6 +166,14 @@ exports.ndjson = {
     utf8.encode(state, JSON.stringify(v) + '\n')
   },
   decode(state) {
-    return JSON.parse(utf8.decode(state))
+    return parseJSON(utf8.decode(state))
+  }
+}
+
+function parseJSON(string) {
+  try {
+    return JSON.parse(string)
+  } catch (err) {
+    throw new DecodingError(err.message)
   }
 }
